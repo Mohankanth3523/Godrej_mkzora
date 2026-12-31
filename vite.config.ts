@@ -28,7 +28,10 @@ const launchGate: Plugin = {
     if (missing.length) tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } })
     if (site.siteUrl) {
       tags.push({ tag: 'link', attrs: { rel: 'canonical', href: site.siteUrl } })
-      tags.push({ tag: 'meta', attrs: { property: 'og:image', content: new URL('/images/share.jpg', site.siteUrl).href } })
+      const image = new URL('/images/share.jpg', site.siteUrl).href
+      tags.push({ tag: 'meta', attrs: { property: 'og:url', content: site.siteUrl } })
+      tags.push({ tag: 'meta', attrs: { property: 'og:image', content: image }, injectTo: 'head-prepend' as const })
+      tags.push({ tag: 'meta', attrs: { name: 'twitter:image', content: image } })
     }
     return tags
   },
