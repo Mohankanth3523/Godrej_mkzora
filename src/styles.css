@@ -1,0 +1,155 @@
+@import 'tailwindcss';
+
+/* 1. Primitives. Components never use these directly, except inside a surface. */
+@theme {
+  --color-charcoal: #1d1d1b;
+  --color-charcoal-soft: #2a2926;
+  --color-paper: #f8f6f1;
+  --color-paper-deep: #ece8df;
+  --color-champagne: #c8b48c;
+  --color-champagne-deep: #75603b;
+
+  --font-display: 'Marcellus', 'Times New Roman', serif;
+  --font-sans: 'Albert Sans Variable', system-ui, sans-serif;
+
+  --text-display: clamp(2.875rem, 1.35rem + 6.2vw, 7.25rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.02em;
+  --text-title: clamp(2.125rem, 1.35rem + 3.1vw, 4.25rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.012em;
+  --text-heading: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --text-heading--line-height: 1.2;
+  --text-lead: clamp(1.125rem, 1.03rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.55;
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.55;
+
+  --spacing-gutter: clamp(1.25rem, 5vw, 5.5rem);
+  --spacing-section: clamp(5rem, 3rem + 8vw, 11rem);
+  --spacing-group: clamp(2.5rem, 1.75rem + 3vw, 5rem);
+
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --ease-gate: cubic-bezier(0.76, 0, 0.18, 1);
+  --ease-settle: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+/* Collapse detail only where a mouse can bring it back. */
+@custom-variant hover-device (@media (hover: hover) and (min-width: 64rem));
+
+/* 2. Semantic roles. A surface sets them; everything inside inherits. */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-danger: var(--danger);
+}
+
+:root,
+[data-surface='paper'] {
+  --surface: var(--color-paper);
+  --fg: var(--color-charcoal);
+  --fg-muted: #625e56;
+  --line: #d3cdc0;
+  --control: #857f72;
+  --accent: var(--color-champagne-deep);
+  --action: var(--color-charcoal);
+  --on-action: var(--color-paper);
+  --danger: #9b2c1f;
+}
+[data-surface='stone'] {
+  --surface: var(--color-paper-deep);
+  --fg: var(--color-charcoal);
+  --fg-muted: #595549;
+  --line: #c9c2b3;
+  --control: #7a7467;
+  --accent: #6b5733;
+  --action: var(--color-charcoal);
+  --on-action: var(--color-paper);
+  --danger: #8f281c;
+}
+[data-surface='charcoal'] {
+  --surface: var(--color-charcoal);
+  --fg: var(--color-paper);
+  --fg-muted: #b9b4a8;
+  --line: #45433d;
+  --control: #8d887c;
+  --accent: var(--color-champagne);
+  --action: var(--color-champagne);
+  --on-action: var(--color-charcoal);
+  --danger: #f0a698;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--surface);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  [data-surface] {
+    background-color: var(--surface);
+    color: var(--fg);
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button { cursor: pointer; }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  dialog::backdrop { background: rgb(20 20 18 / 0.92); }
+  ::selection { background: var(--color-champagne); color: var(--color-charcoal); }
+}
+
+/* One grade unifies renders from different artists. Never use it on plans or maps. */
+@utility grade { filter: saturate(0.78) contrast(1.04) brightness(0.96); }
+
+/* Outline buttons fill from the centre, like the image gate. */
+@utility gate-fill {
+  background-image: linear-gradient(var(--fg), var(--fg));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: background-size 320ms var(--ease-settle), color 200ms, border-color 200ms, translate 200ms;
+  @media (hover: hover) {
+    &:hover { background-size: 100% 100%; }
+  }
+}
+
+/* Dialogs and answers ease open where the browser supports it, and open instantly elsewhere. */
+dialog {
+  transition: opacity 280ms var(--ease-settle), translate 380ms var(--ease-settle);
+  @starting-style { opacity: 0; translate: 0 1rem; }
+}
+@supports (interpolate-size: allow-keywords) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size 380ms var(--ease-settle), opacity 300ms, content-visibility 380ms allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after, ::details-content { transition-duration: 0.01ms !important; }
+}

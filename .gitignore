@@ -1,0 +1,4 @@
+node_modules
+dist
+# Enquiries contain personal data. Never commit them.
+data
