@@ -34,6 +34,18 @@ Saved to `data/leads.jsonl`, one per line. This is personal data: keep the folde
 | `PORT` | Server port |
 | `VITE_LEAD_ENDPOINT` | Set at build time when hosting the pages on a static host with a separate enquiry service |
 
+### On Cloudflare Pages
+
+`functions/api/leads.js` receives enquiries instead of the Node server. Until this is done, the form tells visitors their enquiry was not sent.
+
+1. In Cloudflare, create a KV namespace, for example `vanantara-leads`.
+2. Open the Pages project, then Settings, then Bindings. Add a KV namespace binding named exactly `LEADS`.
+3. Redeploy. Enquiries appear in the KV namespace, one entry each, named by date and time.
+
+To send enquiries to a CRM as well, add a secret named `LEAD_WEBHOOK_URL`.
+
+### On a Node host
+
 Host it where Node can run and files persist, behind HTTPS. Static-only hosting cannot receive enquiries without `VITE_LEAD_ENDPOINT`. Behind a proxy, all visitors share one address, so apply rate limiting at the proxy and raise `LIMIT` in `server/leads.mjs`.
 
 Each enquiry also records `request` (what was asked for), `source` (which button), `channel` (for example `google / cpc`, a referring website, or `direct`) and any campaign tags. Tag advert links like this:
